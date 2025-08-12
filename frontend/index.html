@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Meeting Minutes</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Meeting Minutes</h1>
+            <p>Transform your meeting transcripts into clear summaries and action items</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <label for="transcript">Meeting Transcript:</label>
+                <textarea 
+                    id="transcript" 
+                    placeholder="Paste your meeting transcript here...&#10;&#10;Example:&#10;John: Welcome everyone to our weekly team meeting. Let's start with project updates.&#10;Sarah: The frontend development is 80% complete. We should be ready for testing by Friday.&#10;Mike: I'll coordinate with QA team to schedule testing sessions..."
+                ></textarea>
+            </div>
+            
+            <button class="submit-btn" onclick="generateSummary()">
+                <span>🚀 Generate Summary</span>
+            </button>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>AI is analyzing your transcript...</p>
+            </div>
+            
+            <div class="result-section" id="result">
+                <h3>AI Summary & Action Items</h3>
+                <div class="result-content" id="resultContent"></div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <h4>🤖 AI Meeting Minutes</h4>
+                </div>
+                <div class="footer-right">
+                    <div class="footer-links">
+                        <a href="#" onclick="showAbout()">About</a>
+                        <a href="#" onclick="showContact()">Contact</a>
+                    </div>
+                    <p class="copyright">© 2024 Akash. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function generateSummary() {
+            const transcript = document.getElementById('transcript').value.trim();
+            
+            if (!transcript) {
+                alert('Please enter a meeting transcript first.');
+                return;
+            }
+            
+            const submitBtn = document.querySelector('.submit-btn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const resultContent = document.getElementById('resultContent');
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>⏳ Processing...</span>';
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/summary', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ transcript })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultContent.innerHTML = data.summary.replace(/\n/g, '<br>');
+                    result.className = 'result-section';
+                } else {
+                    resultContent.innerHTML = `Error: ${data.error || 'Something went wrong'}`;
+                    result.className = 'result-section error';
+                }
+                
+                result.style.display = 'block';
+                
+            } catch (error) {
+                resultContent.innerHTML = `Error: ${error.message}. Make sure your server is running on port 5000.`;
+                result.className = 'result-section error';
+                result.style.display = 'block';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>🚀 Generate Summary</span>';
+                loading.style.display = 'none';
+            }
+        }
+        
+        document.getElementById('transcript').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                generateSummary();
+            }
+        });
+        
+        function showAbout() {
+            alert('AI Meeting Minutes Generator\n\nThis application uses advanced AI technology to transform meeting transcripts into clear, actionable summaries. Built with modern web technologies and powered by Google Gemini AI.\n\nVersion: 1.0.0');
+        }
+        
+        function showContact() {
+            alert('Contact Information\n\nFor support or inquiries:\n📧 Email: support@aimeetingminutes.com\n🌐 Website: www.aimeetingminutes.com\n\nThank you for using our service!');
+        }
+        
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            const textarea = document.getElementById('transcript');
+            const submitBtn = document.querySelector('.submit-btn');
+            
+            // Add focus effect to textarea
+            textarea.addEventListener('focus', function() {
+                this.style.transform = 'scale(1.01)';
+            });
+            
+            textarea.addEventListener('blur', function() {
+                this.style.transform = 'scale(1)';
+            });
+            
+            // Add click effect to button
+            submitBtn.addEventListener('mousedown', function() {
+                this.style.transform = 'scale(0.98)';
+            });
+            
+            submitBtn.addEventListener('mouseup', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body>
+</html>
